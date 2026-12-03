@@ -149,8 +149,8 @@ h2{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:20px;margin:0}
 }
 .row:hover{background:var(--card)}
 .row .who{flex:1;min-width:0}
-.row .name{font-family:Newsreader,Georgia,serif;font-size:18px;font-weight:500;line-height:1.2}
-.row .meta{color:var(--muted);font-size:12.5px;margin-top:3px;overflow-wrap:anywhere}
+.row .name{display:block;font-family:Newsreader,Georgia,serif;font-size:18px;font-weight:500;line-height:1.2}
+.row .meta{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;overflow-wrap:anywhere}
 .row .fig{text-align:right;flex:none}
 .row .amt{font-size:16px;font-weight:600;white-space:nowrap}
 .row .amt.owing{color:var(--credit)}
@@ -242,6 +242,47 @@ tr:last-child td{border-bottom:0}
 .gerr{font-size:13px;min-height:20px;margin:6px 0 0;color:var(--credit)}
 .gerr.ok{color:var(--paid)}
 .setupwarn{border:1px solid var(--credit);background:var(--credit-bg);color:var(--credit);border-radius:10px;padding:12px 14px;font-size:13px;margin-bottom:18px}
+/* ---------- rent review alert ---------- */
+.alert{
+  border:1px solid var(--brass);border-left-width:3px;border-radius:12px;
+  background:var(--card);padding:14px 16px;margin-bottom:20px;
+}
+.alerthead{font-family:Newsreader,Georgia,serif;font-size:17px;color:var(--brass);margin-bottom:4px}
+.alert p{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 12px}
+.alertlist .b{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:10px 0;border-top:1px solid var(--rule-soft);font-size:14px;flex-wrap:wrap;
+}
+.rbtns{display:flex;gap:8px;flex:none}
+.rbtns .btn{padding:6px 12px;font-size:12.5px}
+
+/* ---------- backup tab ---------- */
+.cards{display:grid;gap:12px;margin-top:18px}
+.cards .c{border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:16px 16px 14px}
+.cards .c strong{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:17px;display:block;margin-bottom:5px}
+.cards .c p{color:var(--muted);font-size:13px;margin:0 0 13px;line-height:1.55}
+.preview{border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:4px 16px;margin-bottom:16px}
+.preview .pr{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--rule-soft);font-size:13.5px}
+.preview .pr:last-child{border-bottom:0}
+.preview .pr span:first-child{color:var(--muted)}
+.preview .pr b{font-weight:600}
+.preview .pr.warn b{color:var(--credit)}
+.preview .head{font-family:Newsreader,Georgia,serif;font-size:17px;padding:13px 0 11px;border-bottom:1px solid var(--rule)}
+.preview .probs{padding:12px 0 14px;border-top:1px solid var(--rule);color:var(--credit);font-size:13px;line-height:1.6}
+.preview .probs b{display:block;color:var(--ink);font-weight:600;margin-bottom:5px}
+.check{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:13.5px;cursor:pointer}
+.check input{margin:2px 0 0;flex:none;width:17px;height:17px;accent-color:var(--band)}
+.fmt{border-top:1px solid var(--rule);margin-top:34px;padding-top:18px}
+.fmt strong{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:16px;display:block;margin-bottom:8px}
+.fmt p{color:var(--muted);font-size:13px;line-height:1.65;margin:0 0 11px}
+.fmt em{font-style:normal;color:var(--ink)}
+.fmt .cols{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+  background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:11px 13px;
+  color:var(--ink);overflow-wrap:anywhere;line-height:1.7;
+}
+.fmt .cols b{color:var(--brass)}
+
 /* ---------- entry actions in the payment sheet ---------- */
 .actions{border-top:1px solid var(--rule);margin-top:4px;padding-top:14px}
 .actionhead{font-size:12.5px;color:var(--muted);margin:0 0 10px}
@@ -356,6 +397,7 @@ table.inv tr.total td.r{color:var(--paid)}
       <button class="tab" role="tab" id="tab-month" aria-selected="true" data-view="month">Month</button>
       <button class="tab" role="tab" id="tab-tenants" aria-selected="false" data-view="tenants">Tenants</button>
       <button class="tab" role="tab" id="tab-history" aria-selected="false" data-view="history">History</button>
+      <button class="tab" role="tab" id="tab-backup" aria-selected="false" data-view="backup">Backup</button>
     </nav>
   </div>
   <div class="band-foot"></div>
@@ -373,6 +415,8 @@ table.inv tr.total td.r{color:var(--paid)}
       <button class="step" id="nextM" aria-label="Next month">&#8250;</button>
       <input type="month" class="jump" id="monthJump" aria-label="Jump to month">
     </div>
+
+    <div id="reviewBanner"></div>
 
     <div class="summary">
       <div class="stat"><span class="k">Collected</span><span class="v num" id="sCollected">—</span></div>
@@ -411,10 +455,60 @@ table.inv tr.total td.r{color:var(--paid)}
     <div id="balanceBody"></div>
   </section>
 
+  <!-- BACKUP -->
+  <section id="view-backup" hidden>
+    <h2>Export</h2>
+    <p class="lead">Take a copy of the register, or pull the figures into Excel.</p>
+    <div class="cards">
+      <div class="c">
+        <strong>Full backup</strong>
+        <p>Everything — tenants, every month recorded, and your invoice details — as one file. This is the one to keep somewhere safe, and the one to restore from.</p>
+        <button class="btn primary" id="expJson">Download backup</button>
+      </div>
+      <div class="c">
+        <strong>Tenants</strong>
+        <p>The tenant list and unit details as a spreadsheet. No payments.</p>
+        <button class="btn" id="expTenants">Download CSV</button>
+      </div>
+      <div class="c">
+        <strong>Full history</strong>
+        <p>Every month ever recorded, with what was due and what came in. Opens in Excel.</p>
+        <button class="btn" id="expHistory">Download CSV</button>
+      </div>
+    </div>
+
+    <h2 style="margin-top:34px">Import</h2>
+    <p class="lead">Restore a backup, or load tenants and past months from a spreadsheet.</p>
+
+    <div class="bar">
+      <button class="btn primary" id="impPick">Choose a file</button>
+      <input type="file" id="impFile" accept=".json,.csv,.txt,application/json,text/csv" hidden>
+      <span class="lead" id="impName"></span>
+    </div>
+
+    <div id="impPanel" hidden>
+      <div class="preview" id="impPreview"></div>
+      <label class="check"><input type="checkbox" id="impUpdate"> <span>Update details of tenants already in the register</span></label>
+      <label class="check"><input type="checkbox" id="impReplace"> <span>Overwrite months already recorded</span></label>
+      <p class="hint" id="impReplaceHint">Left unticked, a month already in the register is kept as it is and the imported one is skipped.</p>
+      <div class="bar">
+        <button class="btn primary" id="impApply">Import</button>
+        <button class="btn ghost" id="impCancel">Cancel</button>
+      </div>
+    </div>
+
+    <div class="fmt">
+      <strong>Spreadsheet format</strong>
+      <p>A CSV exported from this page imports straight back, so the simplest route is to export, edit in Excel, and import again. Building one by hand, the first row holds the column names and only <em>Tenant</em> is required:</p>
+      <p class="cols"><b>Tenant</b>, Phone, Flat, Gali, Floor, Area, Advance, Rent, Maintenance, Water bill, Rent since, Tenant notes, Month, Year, Received, Status, Note</p>
+      <p><em>Maintenance</em> and <em>Water bill</em> are added to the rent; left off a month row, the tenant's usual figures apply. <em>Rent since</em> is the month the current rent started, which drives the review reminder. A row with no <em>Month</em> just adds the tenant. With a month, it records that month too — <em>Month</em> takes a name or a number, and <em>Status</em> takes Complete or Credit. Columns you leave out are skipped, and extra ones are ignored, so <em>Invoice</em>, <em>Balance</em> and <em>Total due</em> from an export do no harm; invoice numbers are issued here, and balances are worked out from the months themselves.</p>
+    </div>
+  </section>
+
   <div class="savedline">
     <div class="who">
       <span id="acctLine">Saved to your Supabase project.</span>
-      <button class="btn ghost" id="setBtn">Invoice details</button>
+      <button class="btn ghost" id="setBtn">Settings</button>
       <button class="btn ghost" id="refreshBtn">Refresh</button>
       <button class="btn ghost" id="signOut">Sign out</button>
     </div>
@@ -424,9 +518,17 @@ table.inv tr.total td.r{color:var(--paid)}
 <dialog id="payDlg"><div class="sheetbox">
   <h3 id="payName">Tenant</h3>
   <p class="subhead" id="payWhen">Month</p>
+  <div class="grid2">
+    <label class="field"><span>Rent (PKR)</span><input type="number" id="pRent" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+    <label class="field"><span>Maintenance (PKR)</span><input type="number" id="pMaint" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+    <label class="field"><span>Water bill (PKR)</span><input type="number" id="pWater" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+  </div>
+  <p class="hint">Carried over from the tenant's usual figures. Change them here for this month only.</p>
   <div class="calc">
-    <div><span class="lbl">Rent for this month</span><span class="num" id="cRent">—</span></div>
-    <div><span class="lbl">Carried forward</span><span class="num" id="cCarry">—</span></div>
+    <div><span class="lbl">Rent</span><span class="num" id="cRent">—</span></div>
+    <div id="rowMaint"><span class="lbl">Maintenance</span><span class="num" id="cMaint">—</span></div>
+    <div id="rowWater"><span class="lbl">Water bill</span><span class="num" id="cWater">—</span></div>
+    <div id="rowCarry"><span class="lbl">Carried forward</span><span class="num" id="cCarry">—</span></div>
     <div><span>Total due</span><span class="num" id="cDue">—</span></div>
   </div>
   <label class="field"><span>Amount received (PKR)</span>
@@ -474,7 +576,16 @@ table.inv tr.total td.r{color:var(--paid)}
     <label class="field"><span>Area (sq ft)</span><input type="number" id="tArea" inputmode="numeric" min="0" step="1" placeholder="e.g. 650"></label>
     <label class="field"><span>Advance (PKR)</span><input type="number" id="tAdvance" inputmode="numeric" min="0" step="1" placeholder="0"></label>
     <label class="field"><span>Monthly rent (PKR)</span><input type="number" id="tRent" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+    <label class="field"><span>Maintenance (PKR)</span><input type="number" id="tMaint" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+    <label class="field"><span>Water bill (PKR)</span><input type="number" id="tWater" inputmode="numeric" min="0" step="1" placeholder="0"></label>
   </div>
+  <p class="hint">Maintenance and water are added to the rent each month. Both can be adjusted on an individual month when a bill lands higher or lower.</p>
+
+  <label class="field"><span>Current rent in force since</span><input type="month" id="tRentFrom"></label>
+  <p class="hint" id="tRentFromHint">Used for the rent review reminder. Set it to the month this rent amount started, not when the tenant first moved in.</p>
+
+  <label class="field"><span>Notes</span><textarea id="tNotes" rows="3" maxlength="500" placeholder="Agreement date, CNIC, parking, who to call — anything worth keeping"></textarea></label>
+
   <div class="dlgfoot">
     <button class="btn danger" id="tenDelete">Delete</button>
     <span class="spacer"></span>
@@ -497,12 +608,22 @@ table.inv tr.total td.r{color:var(--paid)}
 </div></dialog>
 
 <dialog id="setDlg"><div class="sheetbox">
-  <h3>Invoice details</h3>
-  <p class="subhead">These appear at the top of every invoice you print.</p>
+  <h3>Settings</h3>
+  <p class="subhead">The first four appear at the top of every invoice you print.</p>
   <label class="field"><span>Property name</span><input type="text" id="sProperty" maxlength="80" placeholder="e.g. Khakwani Manzil"></label>
   <label class="field"><span>Your name</span><input type="text" id="sOwner" maxlength="60" placeholder="e.g. Ali Muhammad"></label>
   <label class="field"><span>Your contact number</span><input type="tel" id="sPhone" maxlength="20" placeholder="e.g. 03001234567"></label>
   <label class="field"><span>Property address</span><textarea id="sAddress" rows="2" maxlength="160" placeholder="Street, area, city"></textarea></label>
+  <label class="field"><span>Remind me to review rent after</span>
+    <select id="sReview">
+      <option value="6">6 months</option>
+      <option value="11">11 months</option>
+      <option value="12">12 months</option>
+      <option value="18">18 months</option>
+      <option value="24">24 months</option>
+    </select>
+  </label>
+  <p class="hint">Eleven months is the usual term here, since a twelve-month tenancy brings registration requirements with it.</p>
   <div class="dlgfoot">
     <span class="spacer"></span>
     <button class="btn ghost" id="setCancel">Cancel</button>
@@ -543,7 +664,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
   var user = null;           // signed-in user
   var tenants = [];          // array of tenant objects
   var records = {};          // "tenantId__YYYY-MM" -> record object
-  var settings = {property:"", owner:"", phone:"", address:""};
+  var settings = {property:"", owner:"", phone:"", address:"", reviewMonths:11};
   var view = "month";
   var ym = ymOf(new Date());
   var filters = { tenant:"", flat:"", ym:"" };
@@ -592,18 +713,52 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     for(var k in records) if(records[k].tenantId === tid) out.push(records[k]);
     return out;
   }
+  /* What a month bills in total: rent plus the extras, never the carry-forward.
+     A saved month keeps the figures that applied then, so raising the
+     maintenance charge today does not rewrite last year's invoices. */
+  function billOf(r){ return num(r.rentDue) + num(r.maint) + num(r.water); }
+  /* and what a month WOULD bill for a tenant with nothing recorded yet */
+  function billFor(t){ return num(t.rent) + num(t.maintenance) + num(t.water); }
+
   /* outstanding accumulated strictly BEFORE month m */
   function carriedInto(tid, m){
     var sum = 0;
     recsOf(tid).forEach(function(r){
-      if(r.ym < m) sum += num(r.rentDue) - num(r.paid);
+      if(r.ym < m) sum += billOf(r) - num(r.paid);
     });
     return sum;
   }
   function totalOutstanding(tid){
     var sum = 0;
-    recsOf(tid).forEach(function(r){ sum += num(r.rentDue) - num(r.paid); });
+    recsOf(tid).forEach(function(r){ sum += billOf(r) - num(r.paid); });
     return sum;
+  }
+
+  /* ---- rent review ---- */
+  /* months since the current rent began, and when it reaches the term */
+  function reviewOf(t){
+    if(!t || !t.rentFrom) return null;
+    var p = String(t.rentFrom).split("-");
+    if(p.length < 2) return null;
+    var startY = +p[0], startM = +p[1] - 1;
+    var term = num(settings.reviewMonths) || 11;
+    var now = new Date();
+    var elapsed = (now.getFullYear() - startY) * 12 + (now.getMonth() - startM);
+    var dueDate = new Date(startY, startM + term, 1);
+    return {
+      since: startY + "-" + String(startM + 1).padStart(2, "0"),
+      dueYm: ymOf(dueDate),
+      term: term,
+      elapsed: elapsed,
+      left: term - elapsed,
+      due: elapsed >= term
+    };
+  }
+  function tenantsDueReview(){
+    return tenants.slice().sort(sortTenants).filter(function(t){
+      var v = reviewOf(t);
+      return v && v.due;
+    });
   }
   function allMonths(){
     var s = {};
@@ -616,11 +771,15 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
   function rowToTenant(row){
     return {id:row.id, name:row.name, phone:row.phone || "", flat:row.flat || "", gali:row.gali || "",
             floor:row.floor || "", area:num(row.area), advance:num(row.advance), rent:num(row.rent),
+            maintenance:num(row.maintenance), water:num(row.water_bill),
+            notes:row.notes || "", rentFrom:row.rent_from || "",
             createdAt:row.created_at};
   }
   function rowToRecord(row){
     return {id:recId(row.tenant_id, row.ym), dbId:row.id, tenantId:row.tenant_id, ym:row.ym,
-            year:row.year, month:row.month, rentDue:num(row.rent_due), paid:num(row.paid),
+            year:row.year, month:row.month, rentDue:num(row.rent_due),
+            maint:num(row.maintenance), water:num(row.water_bill),
+            paid:num(row.paid),
             status:row.status, note:row.note || "", invoiceNo:row.invoice_no || "",
             invoicedAt:row.invoiced_at || null};
   }
@@ -659,7 +818,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     var carry = carriedInto(t.id, m);
     var r = records[recId(t.id, m)];
     var paid = r ? num(r.paid) : 0;
-    var due = num(r ? r.rentDue : t.rent) + carry - paid;
+    var due = (r ? billOf(r) : billFor(t)) + carry - paid;
     var head = fromLine();
     var lines = [];
     lines.push("Assalam o Alaikum " + (t.name || "") + ",");
@@ -668,6 +827,10 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
                (head ? ", " + head : "") + ".");
     lines.push("");
     lines.push("Rent for the month: " + money(num(r ? r.rentDue : t.rent)));
+    var mm = r ? num(r.maint) : num(t.maintenance);
+    var ww = r ? num(r.water) : num(t.water);
+    if(mm > 0) lines.push("Maintenance: " + money(mm));
+    if(ww > 0) lines.push("Water bill: " + money(ww));
     if(carry > 0) lines.push("Previous balance: " + money(carry));
     if(paid > 0)  lines.push("Already received: " + money(paid));
     lines.push("Amount due: " + money(Math.max(0, due)));
@@ -680,7 +843,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     var r = records[recId(t.id, m)];
     if(!r) return "";
     var carry = carriedInto(t.id, m);
-    var due = num(r.rentDue) + carry;
+    var due = billOf(r) + carry;
     var bal = due - num(r.paid);
     var head = fromLine();
     var lines = [];
@@ -700,6 +863,24 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     return lines.join("\n") + signOff();
   }
 
+  /* notice of a rent review — deliberately leaves the new figure blank,
+     because it is not agreed until the landlord decides it */
+  function reviewNoticeText(t){
+    var v = reviewOf(t);
+    var head = fromLine();
+    var lines = [];
+    lines.push("Assalam o Alaikum " + (t.name || "") + ",");
+    lines.push("");
+    lines.push("Your tenancy" + (t.flat ? " of Flat " + t.flat : "") + (head ? " at " + head : "") +
+               " completes " + (v ? v.elapsed : "") + " months on the current rent of " +
+               money(num(t.rent)) + " this month.");
+    lines.push("");
+    lines.push("As agreed, the rent is reviewed at this point. The revised amount from next month will be ____ .");
+    lines.push("");
+    lines.push("Please let me know if you would like to discuss it. Thank you for being a good tenant.");
+    return lines.join("\n") + signOff();
+  }
+
   var waDlg = document.getElementById("waDlg");
   var waCtx = null;
   function openWa(tenant, text, title){
@@ -716,12 +897,14 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     var r = records[recId(t.id, m)];
     if(!r) return "";
     var carry = carriedInto(t.id, m);
-    var due   = num(r.rentDue) + carry;
+    var due   = billOf(r) + carry;
     var paid  = num(r.paid);
     var bal   = due - paid;
     var when  = r.invoicedAt ? new Date(r.invoicedAt) : new Date();
 
     var rows = '<tr><td>Rent for ' + esc(ymLabel(m)) + '</td><td class="r num">' + money(num(r.rentDue)) + '</td></tr>';
+    if(num(r.maint) > 0) rows += '<tr><td>Maintenance</td><td class="r num">' + money(num(r.maint)) + '</td></tr>';
+    if(num(r.water) > 0) rows += '<tr><td>Water bill</td><td class="r num">' + money(num(r.water)) + '</td></tr>';
     if(carry > 0) rows += '<tr><td>Brought forward from earlier months</td><td class="r num">' + money(carry) + '</td></tr>';
     rows += '<tr><td>Amount received</td><td class="r num">' + money(-paid) + '</td></tr>';
 
@@ -782,7 +965,8 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       (rr.data || []).forEach(function(row){ var r = rowToRecord(row); records[r.id] = r; });
       if(!st.error && st.data){
         settings = {property:st.data.property_name || "", owner:st.data.owner_name || "",
-                    phone:st.data.owner_phone || "", address:st.data.address || ""};
+                    phone:st.data.owner_phone || "", address:st.data.address || "",
+                    reviewMonths:num(st.data.review_months) || 11};
       }
       render();
     });
@@ -791,17 +975,19 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
   function putSettings(s){
     return sb.from("settings").upsert({
       owner_id:user.id, property_name:s.property, owner_name:s.owner,
-      owner_phone:s.phone, address:s.address
+      owner_phone:s.phone, address:s.address, review_months:num(s.reviewMonths) || 11
     }, {onConflict:"owner_id"}).then(function(res){
-      if(res.error){ oops(res.error, "Could not save the invoice details."); return; }
-      settings = s; toast("Invoice details saved");
+      if(res.error){ oops(res.error, "Could not save the settings."); return; }
+      settings = s; toast("Settings saved");
       return refresh();
     });
   }
 
   function putTenant(t){
     var body = {name:t.name, phone:t.phone, flat:t.flat, gali:t.gali, floor:t.floor,
-                area:num(t.area), advance:num(t.advance), rent:num(t.rent)};
+                area:num(t.area), advance:num(t.advance), rent:num(t.rent),
+                maintenance:num(t.maintenance), water_bill:num(t.water),
+                notes:t.notes || "", rent_from:t.rentFrom || null};
     var q = t.id
       ? sb.from("tenants").update(body).eq("id", t.id)
       : sb.from("tenants").insert(body);
@@ -823,7 +1009,8 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     records[r.id] = r; render();                    /* show it straight away */
     return sb.from("rent_records").upsert({
       tenant_id:r.tenantId, ym:r.ym, year:r.year, month:r.month,
-      rent_due:num(r.rentDue), paid:num(r.paid), status:r.status,
+      rent_due:num(r.rentDue), maintenance:num(r.maint), water_bill:num(r.water),
+      paid:num(r.paid), status:r.status,
       note:r.note || "", updated_at:new Date().toISOString()
     }, {onConflict:"tenant_id,ym"}).then(function(res){
       if(res.error){ oops(res.error, "Could not save the entry."); return refresh(); }
@@ -847,7 +1034,8 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     document.getElementById("view-month").hidden = view !== "month";
     document.getElementById("view-tenants").hidden = view !== "tenants";
     document.getElementById("view-history").hidden = view !== "history";
-    [["month","tab-month"],["tenants","tab-tenants"],["history","tab-history"]].forEach(function(p){
+    document.getElementById("view-backup").hidden = view !== "backup";
+    [["month","tab-month"],["tenants","tab-tenants"],["history","tab-history"],["backup","tab-backup"]].forEach(function(p){
       document.getElementById(p[1]).setAttribute("aria-selected", String(view === p[0]));
     });
     if(view === "month") renderMonth();
@@ -856,6 +1044,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
   }
 
   function renderMonth(){
+    renderReviewBanner();
     document.getElementById("monthLabel").textContent = ymLabel(ym);
     document.getElementById("monthJump").value = ym;
     var list = tenants.slice().sort(sortTenants);
@@ -867,7 +1056,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     list.forEach(function(t){
       var r = records[recId(t.id, ym)];
       var carry = carriedInto(t.id, ym);
-      var due = num(t.rent) + carry;
+      var due = (r ? billOf(r) : billFor(t)) + carry;
       var paid = r ? num(r.paid) : 0;
       var bal = due - paid;
       if(r){
@@ -905,7 +1094,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       /* anyone still owing this month, so reminders are one tap from here */
       var owing = list.filter(function(t){
         var r = records[recId(t.id, ym)];
-        var bal = num(r ? r.rentDue : t.rent) + carriedInto(t.id, ym) - (r ? num(r.paid) : 0);
+        var bal = (r ? billOf(r) : billFor(t)) + carriedInto(t.id, ym) - (r ? num(r.paid) : 0);
         return bal > 0;
       });
       var chase = "";
@@ -915,7 +1104,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
           (owing.length === 1 ? " tenant has" : " tenants have") + ' an amount outstanding for ' + esc(ymLabel(ym)) + '.</p>' +
           '<div class="balances">' + owing.map(function(t){
             var r = records[recId(t.id, ym)];
-            var bal = num(r ? r.rentDue : t.rent) + carriedInto(t.id, ym) - (r ? num(r.paid) : 0);
+            var bal = (r ? billOf(r) : billFor(t)) + carriedInto(t.id, ym) - (r ? num(r.paid) : 0);
             return '<div class="b"><span>' + esc(t.name || "Unnamed") +
               (t.flat ? ' <span style="color:var(--muted)">· Flat ' + esc(t.flat) + '</span>' : '') +
               '<br><span class="num" style="color:var(--credit);font-size:13px">' + money(bal) + ' due</span></span>' +
@@ -927,6 +1116,41 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
         '<p class="lead" style="margin-top:14px">' + recorded + ' of ' + list.length + ' entries recorded for ' + esc(ymLabel(ym)) + '. Tap a name to record or change a payment.</p>' +
         chase;
     }
+  }
+
+  /* a small marker on the tenant row: due now, or counting down */
+  function reviewChip(t){
+    var v = reviewOf(t);
+    if(!v) return '<span class="chip blank">No start date</span>';
+    if(v.due) return '<span class="chip credit">Rent review due</span>';
+    if(v.left <= 2) return '<span class="chip blank">Review in ' + v.left + (v.left === 1 ? " month" : " months") + '</span>';
+    return "";
+  }
+
+  /* The reminder itself. It sits on the Month tab whatever month is being
+     looked at, because it is about today rather than the month on screen. */
+  function renderReviewBanner(){
+    var box = document.getElementById("reviewBanner");
+    var due = tenantsDueReview();
+    if(!due.length){ box.innerHTML = ""; return; }
+    var term = num(settings.reviewMonths) || 11;
+    box.innerHTML =
+      '<div class="alert">' +
+        '<div class="alerthead">Rent review' + (due.length > 1 ? " · " + due.length + " tenants" : "") + '</div>' +
+        '<p>' + (due.length === 1 ? "One tenant has" : due.length + " tenants have") +
+        ' passed ' + term + ' months on the same rent. Raising it on the tenant restarts the clock.</p>' +
+        '<div class="alertlist">' + due.map(function(t){
+          var v = reviewOf(t);
+          return '<div class="b"><span>' + esc(t.name || "Unnamed") +
+            (t.flat ? ' <span style="color:var(--muted)">· Flat ' + esc(t.flat) + '</span>' : '') +
+            '<br><span style="font-size:12.5px;color:var(--muted)">' + money(num(t.rent)) +
+            ' since ' + esc(ymLabel(v.since)) + ' · ' + v.elapsed + ' months</span></span>' +
+            '<span class="rbtns">' +
+              '<button class="btn ghost" data-notice="' + esc(t.id) + '">Notice</button>' +
+              '<button class="btn ghost" data-revise="' + esc(t.id) + '">Revise</button>' +
+            '</span></div>';
+        }).join("") + '</div>' +
+      '</div>';
   }
 
   function renderTenants(){
@@ -942,10 +1166,12 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       html += '<button class="row" data-edit="' + esc(t.id) + '">' +
                 '<span class="who"><span class="name">' + esc(t.name || "Unnamed") + '</span>' +
                 '<span class="meta">' + esc(unitLine(t) || "No unit details") +
-                (num(t.advance) ? ' \u00b7 advance ' + money(num(t.advance)) : '') + '</span></span>' +
-                '<span class="fig"><span class="amt">' + money(num(t.rent)) + '</span>' +
-                '<div class="note">per month</div>' +
+                (num(t.advance) ? ' \u00b7 advance ' + money(num(t.advance)) : '') +
+                (t.notes ? '<br>' + esc(t.notes.split("\n")[0].slice(0,70)) : '') + '</span></span>' +
+                '<span class="fig"><span class="amt">' + money(billFor(t)) + '</span>' +
+                '<div class="note">' + (billFor(t) !== num(t.rent) ? 'per month, all in' : 'per month') + '</div>' +
                 (out > 0 ? '<span class="chip credit">' + money(out) + ' owing</span>' : '') +
+                reviewChip(t) +
                 '</span></button>';
     });
     body.innerHTML = html + '</div>';
@@ -1019,8 +1245,10 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       out.push({
         ym:r.ym, year:r.year, month:r.month, invoiceNo:r.invoiceNo || "", tenantId:t.id,
         name:t.name || "Unnamed", phone:t.phone || "", flat:t.flat || "", gali:t.gali || "",
-        floor:t.floor || "", area:num(t.area), advance:num(t.advance), rentDue:num(r.rentDue), carry:carry,
-        due:num(r.rentDue) + carry, paid:num(r.paid), balance:num(r.rentDue) + carry - num(r.paid),
+        floor:t.floor || "", area:num(t.area), advance:num(t.advance),
+        rentDue:num(r.rentDue), maint:num(r.maint), water:num(r.water), notes:t.notes || "",
+        carry:carry,
+        due:billOf(r) + carry, paid:num(r.paid), balance:billOf(r) + carry - num(r.paid),
         status:r.status, note:r.note || ""
       });
     }
@@ -1040,15 +1268,16 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     if(!t) return;
     var id = recId(t.id, ym), r = records[id];
     var carry = carriedInto(t.id, ym);
-    var rent = r ? num(r.rentDue) : num(t.rent);
-    var due = rent + carry;
-    payCtx = {tenant:t, id:id, existing:r, carry:carry, rent:rent, due:due, touched:!!r};
+    payCtx = {tenant:t, id:id, existing:r, carry:carry, rent:0, due:0};
+
+    /* a saved month keeps its own figures; a new one starts from the tenant's */
+    document.getElementById("pRent").value  = r ? num(r.rentDue) : num(t.rent);
+    document.getElementById("pMaint").value = r ? num(r.maint)   : num(t.maintenance);
+    document.getElementById("pWater").value = r ? num(r.water)   : num(t.water);
 
     document.getElementById("payName").textContent = t.name || "Unnamed";
     document.getElementById("payWhen").textContent = ymLabel(ym) + (unitLine(t) ? " \u00b7 " + unitLine(t) : "");
-    document.getElementById("cRent").textContent = money(rent);
-    document.getElementById("cCarry").textContent = money(carry);
-    document.getElementById("cDue").textContent = money(due);
+    recalcPay();
     document.getElementById("payAmount").value = r ? num(r.paid) : "";
     document.getElementById("payNote").value = r ? (r.note || "") : "";
     document.getElementById("payDelete").style.display = r ? "" : "none";
@@ -1060,6 +1289,33 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     payDlg.showModal();
   }
 
+  /* the three charge boxes drive the running total above the amount received */
+  function recalcPay(){
+    if(!payCtx) return;
+    var rent  = num(document.getElementById("pRent").value);
+    var maint = num(document.getElementById("pMaint").value);
+    var water = num(document.getElementById("pWater").value);
+    var carry = payCtx.carry;
+    payCtx.rent = rent; payCtx.maint = maint; payCtx.water = water;
+    payCtx.due = rent + maint + water + carry;
+
+    document.getElementById("cRent").textContent  = money(rent);
+    document.getElementById("cMaint").textContent = money(maint);
+    document.getElementById("cWater").textContent = money(water);
+    document.getElementById("cCarry").textContent = money(carry);
+    document.getElementById("cDue").textContent   = money(payCtx.due);
+    /* a line worth nothing is noise */
+    document.getElementById("rowMaint").style.display = maint ? "" : "none";
+    document.getElementById("rowWater").style.display = water ? "" : "none";
+    document.getElementById("rowCarry").style.display = carry ? "" : "none";
+  }
+  ["pRent","pMaint","pWater"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", function(){
+      recalcPay();
+      if(payCtx && !payCtx.statusLocked) setStatusUI(derivedStatus());
+    });
+  });
+
   /* the WhatsApp / invoice strip only makes sense once something is saved */
   function paintPayActions(){
     var wrap = document.getElementById("payActions");
@@ -1069,7 +1325,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     if(!r) return;
 
     var t = payCtx.tenant;
-    var bal = num(r.rentDue) + payCtx.carry - num(r.paid);
+    var bal = billOf(r) + payCtx.carry - num(r.paid);
     var settled = bal <= 0;
 
     document.getElementById("invoiceLine").innerHTML = r.invoiceNo
@@ -1087,7 +1343,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     if(!payCtx) return;
     var t = payCtx.tenant, r = records[payCtx.id];
     if(!r) return;
-    var settled = num(r.rentDue) + payCtx.carry - num(r.paid) <= 0;
+    var settled = billOf(r) + payCtx.carry - num(r.paid) <= 0;
     openWa(t, settled ? receiptText(t, ym) : reminderText(t, ym),
            settled ? "Send the receipt" : "Send a reminder");
   });
@@ -1127,7 +1383,8 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     /* the sheet stays open: sending the receipt is the usual next step */
     putRecord({
       id: payCtx.id, tenantId: payCtx.tenant.id, ym: ym, year: +p[0], month: +p[1],
-      rentDue: payCtx.rent, paid: paid, status: currentStatus(),
+      rentDue: payCtx.rent, maint: payCtx.maint, water: payCtx.water,
+      paid: paid, status: currentStatus(),
       note: document.getElementById("payNote").value.trim()
     }).then(function(){
       if(!payCtx) return;
@@ -1145,6 +1402,39 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
   /* ================= tenant dialog ================= */
   var tenDlg = document.getElementById("tenDlg");
   var tenCtx = null;
+  var rentFromTouched = false;
+  function thisMonth(){ return ymOf(new Date()); }
+
+  /* When the rent amount changes, the term should start again from now,
+     or the reminder would fire forever. The date is moved in front of the
+     person rather than behind their back, so they can correct it. */
+  function paintRentFromHint(){
+    var el = document.getElementById("tRentFromHint");
+    var v = document.getElementById("tRentFrom").value;
+    var term = num(settings.reviewMonths) || 11;
+    if(!v){ el.textContent = "Without this, no review reminder is raised for this tenant."; return; }
+    var p = v.split("-");
+    el.textContent = "Review falls due " + ymLabel(ymOf(new Date(+p[0], (+p[1]-1) + term, 1))) +
+                     ", " + term + " months on.";
+  }
+  document.getElementById("tRentFrom").addEventListener("input", function(){
+    rentFromTouched = true;
+    paintRentFromHint();
+  });
+  document.getElementById("tRent").addEventListener("input", function(){
+    if(rentFromTouched || !tenCtx) return;
+    var now = num(document.getElementById("tRent").value);
+    if(now && now !== num(tenCtx.rent)){
+      document.getElementById("tRentFrom").value = thisMonth();
+      document.getElementById("tRentFromHint").textContent =
+        "Rent changed, so the clock restarts from " + ymLabel(thisMonth()) +
+        ". Change the month above if that is not right.";
+    }else if(now === num(tenCtx.rent)){
+      document.getElementById("tRentFrom").value = tenCtx.rentFrom ? String(tenCtx.rentFrom).slice(0,7) : thisMonth();
+      paintRentFromHint();
+    }
+  });
+
   function openTenant(id){
     var t = id ? tenants.find(function(x){ return x.id === id; }) : null;
     tenCtx = t || null;
@@ -1157,6 +1447,12 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     document.getElementById("tArea").value = t && num(t.area) ? num(t.area) : "";
     document.getElementById("tAdvance").value = t && num(t.advance) ? num(t.advance) : "";
     document.getElementById("tRent").value = t && num(t.rent) ? num(t.rent) : "";
+    document.getElementById("tMaint").value = t && num(t.maintenance) ? num(t.maintenance) : "";
+    document.getElementById("tWater").value = t && num(t.water) ? num(t.water) : "";
+    document.getElementById("tNotes").value = t ? (t.notes || "") : "";
+    document.getElementById("tRentFrom").value = t && t.rentFrom ? String(t.rentFrom).slice(0,7) : thisMonth();
+    rentFromTouched = false;
+    paintRentFromHint();
     document.getElementById("tenDelete").style.display = t ? "" : "none";
     tenDlg.showModal();
     document.getElementById("tName").focus();
@@ -1169,6 +1465,10 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       id: tenCtx ? tenCtx.id : null,
       name: name,
       phone: document.getElementById("tPhone").value.trim(),
+      maintenance: num(document.getElementById("tMaint").value),
+      water: num(document.getElementById("tWater").value),
+      notes: document.getElementById("tNotes").value.trim(),
+      rentFrom: (document.getElementById("tRentFrom").value || "") + (document.getElementById("tRentFrom").value ? "-01" : ""),
       flat: document.getElementById("tFlat").value.trim(),
       gali: document.getElementById("tGali").value.trim(),
       floor: document.getElementById("tFloor").value.trim(),
@@ -1190,12 +1490,13 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     var s = String(v == null ? "" : v);
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
   }
-  function buildCsv(){
-    var head = ["Invoice","Month","Year","Tenant","Phone","Flat","Gali","Floor","Area (sq ft)","Advance (PKR)","Rent (PKR)","Carried forward (PKR)","Total due (PKR)","Received (PKR)","Balance (PKR)","Status","Note"];
+  function buildCsv(rows){
+    var head = ["Invoice","Month","Year","Tenant","Phone","Flat","Gali","Floor","Area (sq ft)","Advance (PKR)","Rent (PKR)","Maintenance (PKR)","Water bill (PKR)","Carried forward (PKR)","Total due (PKR)","Received (PKR)","Balance (PKR)","Status","Note"];
     var lines = [head.map(csvCell).join(",")];
-    rowsForExport().forEach(function(x){
+    (rows || rowsForExport()).forEach(function(x){
       lines.push([x.invoiceNo, MONTHS[x.month-1], x.year, x.name, x.phone, x.flat, x.gali, x.floor, x.area, x.advance,
-        Math.round(x.rentDue), Math.round(x.carry), Math.round(x.due), Math.round(x.paid), Math.round(x.balance),
+        Math.round(x.rentDue), Math.round(x.maint), Math.round(x.water),
+        Math.round(x.carry), Math.round(x.due), Math.round(x.paid), Math.round(x.balance),
         x.status === "complete" ? "Complete" : "Credit", x.note].map(csvCell).join(","));
     });
     return "\ufeff" + lines.join("\r\n");
@@ -1207,7 +1508,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
   function saveFile(name, data, okMsg){
     try{
-      var b = new Blob([data], {type:"text/csv;charset=utf-8"});
+      var b = new Blob([data], {type:/\.json$/.test(name) ? "application/json" : "text/csv;charset=utf-8"});
       var a = document.createElement("a");
       a.href = URL.createObjectURL(b); a.download = name;
       document.body.appendChild(a); a.click(); a.remove();
@@ -1215,6 +1516,423 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       toast(okMsg);
     }catch(e){ toast("The file could not be saved."); }
   }
+
+  /* ================= export ================= */
+  function stamp(){ return new Date().toISOString().slice(0,10); }
+
+  /* every entry, ignoring whatever the History filters are set to */
+  function allRows(){
+    var keep = filters;
+    filters = {tenant:"", flat:"", ym:""};
+    var rows = rowsForExport();
+    filters = keep;
+    return rows;
+  }
+
+  /* A backup links entries to tenants by flat and name rather than by id,
+     so it can be restored into a different Supabase project, where the
+     old ids would mean nothing. */
+  function buildBackup(){
+    var byId = {};
+    tenants.forEach(function(t){ byId[t.id] = t; });
+    var recs = [];
+    Object.keys(records).forEach(function(k){
+      var r = records[k], t = byId[r.tenantId];
+      if(!t) return;
+      recs.push({tenant:t.name, flat:t.flat, ym:r.ym, rent:num(r.rentDue),
+                 maintenance:num(r.maint), water:num(r.water),
+                 paid:num(r.paid), status:r.status, note:r.note || "", invoiceNo:r.invoiceNo || ""});
+    });
+    recs.sort(function(a,b){ return a.ym < b.ym ? -1 : a.ym > b.ym ? 1 : 0; });
+    return JSON.stringify({
+      app:"rent-register", version:2, exportedAt:new Date().toISOString(),
+      settings:settings,
+      tenants:tenants.map(function(t){
+        return {name:t.name, phone:t.phone || "", flat:t.flat || "", gali:t.gali || "",
+                floor:t.floor || "", area:num(t.area), advance:num(t.advance), rent:num(t.rent),
+                maintenance:num(t.maintenance), water:num(t.water),
+                notes:t.notes || "", rentFrom:String(t.rentFrom || "").slice(0,10)};
+      }),
+      records:recs
+    }, null, 2);
+  }
+
+  document.getElementById("expJson").addEventListener("click", function(){
+    if(!tenants.length){ toast("There is nothing to back up yet."); return; }
+    saveFile("rent-register-backup-" + stamp() + ".json", buildBackup(), "Backup downloaded");
+  });
+  document.getElementById("expHistory").addEventListener("click", function(){
+    var rows = allRows();
+    if(!rows.length){ toast("No months have been recorded yet."); return; }
+    saveFile("rent-history-" + stamp() + ".csv", buildCsv(rows), "History exported");
+  });
+  document.getElementById("expTenants").addEventListener("click", function(){
+    if(!tenants.length){ toast("There are no tenants to export yet."); return; }
+    var head = ["Tenant","Phone","Flat","Gali","Floor","Area (sq ft)","Advance (PKR)","Rent (PKR)",
+                "Maintenance (PKR)","Water bill (PKR)","Rent since","Tenant notes"];
+    var lines = [head.map(csvCell).join(",")];
+    tenants.slice().sort(sortTenants).forEach(function(t){
+      lines.push([t.name, t.phone, t.flat, t.gali, t.floor, num(t.area), num(t.advance), num(t.rent),
+                  num(t.maintenance), num(t.water), String(t.rentFrom || "").slice(0,7), t.notes || ""]
+        .map(csvCell).join(","));
+    });
+    saveFile("rent-tenants-" + stamp() + ".csv", "﻿" + lines.join("\r\n"), "Tenants exported");
+  });
+
+  /* ================= import ================= */
+  /* A real CSV parser: quoted fields may hold commas and line breaks,
+     and "" inside a quoted field is one double quote. */
+  function parseCsv(text){
+    text = String(text).replace(/^﻿/, "");
+    var rows = [], row = [], cell = "", q = false, i = 0;
+    while(i < text.length){
+      var c = text[i];
+      if(q){
+        if(c === '"'){
+          if(text[i+1] === '"'){ cell += '"'; i += 2; continue; }
+          q = false; i++; continue;
+        }
+        cell += c; i++; continue;
+      }
+      if(c === '"'){ q = true; i++; continue; }
+      if(c === ","){ row.push(cell); cell = ""; i++; continue; }
+      if(c === "\r"){ i++; continue; }
+      if(c === "\n"){ row.push(cell); rows.push(row); row = []; cell = ""; i++; continue; }
+      cell += c; i++;
+    }
+    row.push(cell); rows.push(row);
+    return rows.filter(function(r){ return r.some(function(x){ return String(x).trim() !== ""; }); });
+  }
+
+  /* "Area (sq ft)" -> "area", "Received (PKR)" -> "received" */
+  function headerKey(h){
+    return String(h).toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z]/g, "");
+  }
+  var COLS = {
+    tenant:"name", name:"name", tenantname:"name", tenantsname:"name",
+    phone:"phone", phoneno:"phone", phonenumber:"phone", whatsapp:"phone", whatsappno:"phone",
+    whatsappnumber:"phone", mobile:"phone", mobileno:"phone", mobilenumber:"phone",
+    cell:"phone", cellno:"phone", contact:"phone", contactno:"phone", contactnumber:"phone", number:"phone",
+    flat:"flat", flatno:"flat", flatnumber:"flat", unit:"flat", unitno:"flat", unitnumber:"flat",
+    gali:"gali", galino:"gali", galinumber:"gali", street:"gali", streetno:"gali", streetnumber:"gali",
+    floor:"floor", floorno:"floor",
+    area:"area", areasqft:"area", size:"area", sqft:"area",
+    advance:"advance", advanceamount:"advance", deposit:"advance", security:"advance", securitydeposit:"advance",
+    rent:"rent", monthlyrent:"rent", rentdue:"rent", rentamount:"rent", rentpkr:"rent",
+    maintenance:"maint", maintenancecharge:"maint", maint:"maint", service:"maint", servicecharge:"maint",
+    water:"water", waterbill:"water", watercharges:"water", watercharge:"water",
+    rentsince:"rentfrom", rentfrom:"rentfrom", renteffectivefrom:"rentfrom", agreementstart:"rentfrom",
+    tenantnotes:"tnotes", tenantnote:"tnotes", about:"tnotes",
+    month:"month", year:"year", ym:"ym", period:"ym",
+    received:"paid", paid:"paid", amountreceived:"paid", amountpaid:"paid", collected:"paid",
+    payment:"paid", paidamount:"paid",
+    status:"status", paymentstatus:"status",
+    note:"note", notes:"note", remarks:"note", remark:"note", description:"note", comment:"note"
+  };
+  function monthNum(v){
+    var s = String(v == null ? "" : v).trim();
+    if(!s) return 0;
+    if(/^\d+$/.test(s)){ var n = +s; return n >= 1 && n <= 12 ? n : 0; }
+    /* the text must begin a month's name: Sep, Sept, September all pass,
+       while one letter is too ambiguous and a misspelling is rejected
+       rather than quietly filed under the wrong month */
+    s = s.toLowerCase().replace(/[^a-z]/g, "");
+    if(s.length < 3) return 0;
+    var i = MONTHS.findIndex(function(m){ return m.toLowerCase().indexOf(s) === 0; });
+    return i < 0 ? 0 : i + 1;
+  }
+  function tkey(name, flat){
+    return String(flat || "").trim().toLowerCase() + "|" + String(name || "").trim().toLowerCase();
+  }
+
+  /* Turn either file type into the same shape, then work out what
+     importing it would actually change. Nothing is written yet. */
+  function planImport(raw, filename){
+    var people = {};   /* tkey -> tenant fields */
+    var entries = [];  /* {tkey, ym, rent, paid, status, note} */
+    var problems = [];
+    var kind = /\.json$/i.test(filename) ? "json" : "csv";
+
+    if(kind === "json"){
+      var d;
+      try{ d = JSON.parse(raw); }
+      catch(e){ return {fatal:"That file is not valid JSON. If it came from Excel, save it as CSV instead."}; }
+      if(!d || !Array.isArray(d.tenants)) return {fatal:"That JSON file is not a Rent Register backup."};
+      d.tenants.forEach(function(t, i){
+        if(!t || !String(t.name || "").trim()){ problems.push("Tenant " + (i+1) + " has no name and was left out."); return; }
+        people[tkey(t.name, t.flat)] = {name:String(t.name).trim(), phone:t.phone || "", flat:t.flat || "",
+          gali:t.gali || "", floor:t.floor || "", area:num(t.area), advance:num(t.advance), rent:num(t.rent),
+          maintenance:num(t.maintenance), water:num(t.water), notes:t.notes || "",
+          rentFrom:String(t.rentFrom || "").slice(0,10)};
+      });
+      (d.records || []).forEach(function(r, i){
+        if(!r || !/^\d{4}-(0[1-9]|1[0-2])$/.test(String(r.ym || ""))){
+          problems.push("Entry " + (i+1) + " has no usable month and was left out."); return;
+        }
+        var k = tkey(r.tenant, r.flat);
+        if(!people[k]){ problems.push("Entry for " + (r.tenant || "?") + " " + r.ym + " names a tenant not in the file."); return; }
+        entries.push({tkey:k, ym:r.ym, rent:num(r.rent), maint:num(r.maintenance), water:num(r.water),
+                      paid:num(r.paid),
+                      status:r.status === "complete" ? "complete" : "credit", note:r.note || ""});
+      });
+      var incoming = (d.settings && typeof d.settings === "object") ? d.settings : null;
+      return finish(people, entries, problems, incoming, "backup file");
+    }
+
+    var rows = parseCsv(raw);
+    if(rows.length < 2) return {fatal:"That file has no rows under the heading line."};
+    var heads = rows[0].map(headerKey).map(function(h){ return COLS[h] || ""; });
+    if(heads.indexOf("name") < 0){
+      return {fatal:'No "Tenant" column was found. The first row must hold the column names, and one of them must be Tenant.'};
+    }
+    rows.slice(1).forEach(function(cells, idx){
+      var o = {};
+      heads.forEach(function(h, i){ if(h && o[h] === undefined) o[h] = (cells[i] || "").trim(); });
+      var line = idx + 2;
+      if(!o.name){ problems.push("Row " + line + " has no tenant name."); return; }
+      var k = tkey(o.name, o.flat);
+      if(!people[k]){
+        people[k] = {name:o.name, phone:o.phone || "", flat:o.flat || "", gali:o.gali || "",
+                     floor:o.floor || "", area:num(o.area), advance:num(o.advance), rent:num(o.rent),
+                     maintenance:num(o.maint), water:num(o.water), notes:o.tnotes || "",
+                     rentFrom:/^\d{4}-\d{2}/.test(o.rentfrom || "") ? String(o.rentfrom).slice(0,7) + "-01" : ""};
+      }else{
+        if(num(o.rent)  && !people[k].rent)        people[k].rent = num(o.rent);
+        if(num(o.maint) && !people[k].maintenance) people[k].maintenance = num(o.maint);
+        if(num(o.water) && !people[k].water)       people[k].water = num(o.water);
+      }
+
+      /* a row without a month is a tenant row only */
+      var ymv = "";
+      if(/^\d{4}-\d{2}$/.test(o.ym || "")) ymv = o.ym;
+      else if(o.month){
+        var mn = monthNum(o.month), yr = parseInt(o.year, 10);
+        if(!mn){ problems.push('Row ' + line + ': "' + o.month + '" is not a month.'); return; }
+        if(!(yr >= 2000 && yr <= 2100)){ problems.push("Row " + line + " has a month but no usable year."); return; }
+        ymv = yr + "-" + String(mn).padStart(2, "0");
+      }
+      if(!ymv) return;
+
+      var rent  = num(o.rent)  || people[k].rent;
+      var maint = o.maint !== undefined && o.maint !== "" ? num(o.maint) : people[k].maintenance;
+      var water = o.water !== undefined && o.water !== "" ? num(o.water) : people[k].water;
+      var paid  = num(o.paid);
+      var bill  = rent + maint + water;
+      var st = /comp|paid|full|yes/i.test(o.status || "") ? "complete"
+             : /cred|unpaid|pend|due|no/i.test(o.status || "") ? "credit"
+             : (bill > 0 && paid >= bill ? "complete" : "credit");
+      entries.push({tkey:k, ym:ymv, rent:rent, maint:maint, water:water,
+                    paid:paid, status:st, note:o.note || ""});
+    });
+    return finish(people, entries, problems, null, "spreadsheet");
+  }
+
+  function finish(people, entries, problems, incomingSettings, label){
+    /* de-duplicate rows that name the same tenant and month twice */
+    var seen = {}, keptEntries = [];
+    entries.forEach(function(e){
+      var k = e.tkey + "@" + e.ym;
+      if(seen[k]){ problems.push(ymLabel(e.ym) + " appears more than once for the same tenant; the first was used."); return; }
+      seen[k] = 1; keptEntries.push(e);
+    });
+
+    var existing = {};
+    tenants.forEach(function(t){ existing[tkey(t.name, t.flat)] = t; });
+
+    var keys = Object.keys(people);
+    var newT = keys.filter(function(k){ return !existing[k]; });
+    var oldT = keys.filter(function(k){ return existing[k]; });
+    var clash = keptEntries.filter(function(e){
+      var t = existing[e.tkey];
+      return t && records[recId(t.id, e.ym)];
+    });
+
+    return {
+      label:label, people:people, entries:keptEntries, problems:problems,
+      settings:incomingSettings, existing:existing,
+      newTenants:newT, knownTenants:oldT, clashes:clash,
+      months:Object.keys(keptEntries.reduce(function(a,e){ a[e.ym]=1; return a; }, {})).sort()
+    };
+  }
+
+  var impPlan = null;
+  function showPlan(p){
+    var rows = [
+      ['<div class="head">Found in this ' + esc(p.label) + '</div>'],
+      ["New tenants to add", p.newTenants.length],
+      ["Tenants already in the register", p.knownTenants.length],
+      ["Months to record", (p.entries.length - p.clashes.length)],
+      ["Payments in the file", totalPaid(p)]
+    ];
+    var html = rows[0][0];
+    rows.slice(1).forEach(function(r){
+      html += '<div class="pr"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
+    });
+    if(p.months.length){
+      html += '<div class="pr"><span>Period covered</span><b>' +
+        esc(ymLabel(p.months[0])) + (p.months.length > 1 ? " to " + esc(ymLabel(p.months[p.months.length-1])) : "") +
+        '</b></div>';
+    }
+    if(p.clashes.length){
+      html += '<div class="pr warn"><span>Months already recorded</span><b>' + p.clashes.length + '</b></div>';
+    }
+    if(p.settings){
+      html += '<div class="pr"><span>Invoice details</span><b>included</b></div>';
+    }
+    if(p.problems.length){
+      var show = p.problems.slice(0, 6);
+      html += '<div class="probs"><b>' + p.problems.length +
+        (p.problems.length === 1 ? " row was skipped" : " rows were skipped") + '</b>' +
+        show.map(esc).join("<br>") +
+        (p.problems.length > show.length ? "<br>and " + (p.problems.length - show.length) + " more" : "") +
+        '</div>';
+    }
+    document.getElementById("impPreview").innerHTML = html;
+
+    var rep = document.getElementById("impReplace");
+    rep.disabled = !p.clashes.length;
+    document.getElementById("impReplaceHint").textContent =
+      !p.clashes.length ? "No month in this file is already recorded, so nothing would be overwritten."
+      : p.clashes.length === 1
+        ? "Left unticked, the month already in the register is kept as it is and the imported one skipped."
+        : "Left unticked, the " + p.clashes.length +
+          " months already in the register are kept as they are and the imported ones skipped.";
+    document.getElementById("impUpdate").disabled = !p.knownTenants.length;
+    document.getElementById("impPanel").hidden = false;
+  }
+  function totalPaid(p){
+    var sum = 0;
+    p.entries.forEach(function(e){ sum += num(e.paid); });
+    return money(sum);
+  }
+
+  document.getElementById("impPick").addEventListener("click", function(){
+    document.getElementById("impFile").click();
+  });
+  document.getElementById("impFile").addEventListener("change", function(e){
+    var f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if(!f) return;
+    document.getElementById("impName").textContent = f.name;
+    var fr = new FileReader();
+    fr.onload = function(){
+      var p = planImport(fr.result, f.name);
+      if(p.fatal){
+        impPlan = null;
+        document.getElementById("impPanel").hidden = true;
+        toast(p.fatal);
+        return;
+      }
+      if(!p.newTenants.length && !p.knownTenants.length){
+        impPlan = null;
+        document.getElementById("impPanel").hidden = true;
+        toast("No tenants were found in that file.");
+        return;
+      }
+      impPlan = p;
+      document.getElementById("impUpdate").checked = false;
+      document.getElementById("impReplace").checked = false;
+      showPlan(p);
+    };
+    fr.onerror = function(){ toast("That file could not be read."); };
+    fr.readAsText(f);
+  });
+  document.getElementById("impCancel").addEventListener("click", function(){
+    impPlan = null;
+    document.getElementById("impPanel").hidden = true;
+    document.getElementById("impName").textContent = "";
+  });
+
+  document.getElementById("impApply").addEventListener("click", function(){
+    if(!impPlan) return;
+    var p = impPlan;
+    var doUpdate = document.getElementById("impUpdate").checked;
+    var doReplace = document.getElementById("impReplace").checked;
+    var btn = document.getElementById("impApply");
+    btn.disabled = true; btn.textContent = "Importing…";
+
+    var newRows = p.newTenants.map(function(k){
+      var t = p.people[k];
+      return {name:t.name, phone:t.phone, flat:t.flat, gali:t.gali, floor:t.floor,
+              area:num(t.area), advance:num(t.advance), rent:num(t.rent),
+              maintenance:num(t.maintenance), water_bill:num(t.water),
+              notes:t.notes || "", rent_from:t.rentFrom || null};
+    });
+
+    /* tenants first: their new ids are what the entries hang off */
+    var step1 = newRows.length
+      ? sb.from("tenants").insert(newRows).select()
+      : Promise.resolve({data:[], error:null});
+
+    step1.then(function(res){
+      if(res.error) throw res.error;
+      var idOf = {};
+      tenants.forEach(function(t){ idOf[tkey(t.name, t.flat)] = t.id; });
+      (res.data || []).forEach(function(row){ idOf[tkey(row.name, row.flat)] = row.id; });
+
+      var jobs = [];
+
+      if(doUpdate && p.knownTenants.length){
+        p.knownTenants.forEach(function(k){
+          var t = p.people[k], cur = p.existing[k];
+          jobs.push(sb.from("tenants").update({
+            phone:t.phone || cur.phone, gali:t.gali || cur.gali, floor:t.floor || cur.floor,
+            area:num(t.area) || num(cur.area), advance:num(t.advance) || num(cur.advance),
+            rent:num(t.rent) || num(cur.rent),
+            maintenance:num(t.maintenance) || num(cur.maintenance),
+            water_bill:num(t.water) || num(cur.water),
+            notes:t.notes || cur.notes || "",
+            rent_from:t.rentFrom || cur.rentFrom || null
+          }).eq("id", cur.id));
+        });
+      }
+
+      var recRows = [];
+      p.entries.forEach(function(e){
+        var id = idOf[e.tkey];
+        if(!id) return;
+        var already = !!records[recId(id, e.ym)];
+        if(already && !doReplace) return;
+        var parts = e.ym.split("-");
+        recRows.push({tenant_id:id, ym:e.ym, year:+parts[0], month:+parts[1],
+                      rent_due:num(e.rent), maintenance:num(e.maint), water_bill:num(e.water),
+                      paid:num(e.paid), status:e.status, note:e.note || ""});
+      });
+      if(recRows.length){
+        /* chunked: one oversized request is the thing that fails on a slow line */
+        for(var i = 0; i < recRows.length; i += 200){
+          jobs.push(sb.from("rent_records").upsert(recRows.slice(i, i+200), {onConflict:"tenant_id,ym"}));
+        }
+      }
+
+      if(p.settings && !settings.property && !settings.owner){
+        jobs.push(sb.from("settings").upsert({
+          owner_id:user.id, property_name:p.settings.property || "", owner_name:p.settings.owner || "",
+          owner_phone:p.settings.phone || "", address:p.settings.address || ""
+        }, {onConflict:"owner_id"}));
+      }
+
+      return Promise.all(jobs).then(function(all){
+        var bad = all.filter(function(r){ return r && r.error; });
+        if(bad.length) throw bad[0].error;
+        return {tenantsAdded:newRows.length, monthsSaved:recRows.length};
+      });
+    }).then(function(sum){
+      impPlan = null;
+      document.getElementById("impPanel").hidden = true;
+      document.getElementById("impName").textContent = "";
+      btn.disabled = false; btn.textContent = "Import";
+      return refresh().then(function(){
+        var bits = [];
+        if(sum.tenantsAdded) bits.push(sum.tenantsAdded + (sum.tenantsAdded === 1 ? " tenant" : " tenants"));
+        if(sum.monthsSaved)  bits.push(sum.monthsSaved + (sum.monthsSaved === 1 ? " month" : " months"));
+        toast(bits.length ? "Imported " + bits.join(" and ") : "Nothing new to import");
+      });
+    }).catch(function(err){
+      btn.disabled = false; btn.textContent = "Import";
+      oops(err, "The import did not finish. Some rows may already be saved — check the Month tab, then try the rest again.");
+    });
+  });
 
   /* ================= events ================= */
   document.querySelectorAll(".tab").forEach(function(b){
@@ -1229,6 +1947,14 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
   document.getElementById("monthBody").addEventListener("click", function(e){
     var go = e.target.closest("[data-go]");
     if(go){ view = go.dataset.go; render(); return; }
+    var nt = e.target.closest("[data-notice]");
+    if(nt){
+      var tn = tenants.find(function(x){ return x.id === nt.dataset.notice; });
+      if(tn) openWa(tn, reviewNoticeText(tn), "Rent review notice");
+      return;
+    }
+    var rv = e.target.closest("[data-revise]");
+    if(rv){ openTenant(rv.dataset.revise); return; }
     var rem = e.target.closest("[data-remind]");
     if(rem){
       var t = tenants.find(function(x){ return x.id === rem.dataset.remind; });
@@ -1292,6 +2018,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     document.getElementById("sOwner").value = settings.owner;
     document.getElementById("sPhone").value = settings.phone;
     document.getElementById("sAddress").value = settings.address;
+    document.getElementById("sReview").value = String(num(settings.reviewMonths) || 11);
     setDlg.showModal();
   });
   document.getElementById("setCancel").addEventListener("click", function(){ setDlg.close(); });
@@ -1300,7 +2027,8 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       property: document.getElementById("sProperty").value.trim(),
       owner:    document.getElementById("sOwner").value.trim(),
       phone:    document.getElementById("sPhone").value.trim(),
-      address:  document.getElementById("sAddress").value.trim()
+      address:  document.getElementById("sAddress").value.trim(),
+      reviewMonths: num(document.getElementById("sReview").value) || 11
     });
     setDlg.close();
   });
@@ -1366,7 +2094,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       refresh();
     }else{
       tenants = []; records = {};
-      settings = {property:"", owner:"", phone:"", address:""};
+      settings = {property:"", owner:"", phone:"", address:"", reviewMonths:11};
       document.getElementById("invoiceWrap").hidden = true;
       render();
     }
